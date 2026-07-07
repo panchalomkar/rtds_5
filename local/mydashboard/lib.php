@@ -1354,14 +1354,26 @@ function get_leaderboard_api()
 {
     global $DB, $CFG;
     include $CFG->dirroot . '/lib/badgeslib.php';
-    $sql = "SELECT u.*, p.available_points, p.userrank FROM {user_points} p INNER JOIN {user} u ON u.id = p.userid
-            ORDER BY available_points DESC LIMIT 0,10";
+//    $sql = "SELECT u.*, p.available_points, p.userrank FROM {user_points} p INNER JOIN {user} u ON u.id = p.userid
+    //          ORDER BY available_points DESC LIMIT 0,10";
+    $sql = "SELECT u.*, p.available_points, p.userrank
+        FROM {user_points} p
+        INNER JOIN {user} u ON u.id = p.userid
+        WHERE u.deleted = 0 AND u.suspended = 0
+        ORDER BY p.available_points DESC
+        LIMIT 0, 10";
 
     $records = $DB->get_records_sql($sql);
     $output = [];
     foreach ($records as $row) {
-        $array = array();
+            $array = array();
+
+    // Safety guard — skip if user context can't be resolved
+    try {
         $usercontext = context_user::instance($row->id);
+    } catch (Exception $e) {
+        continue; // Skip deleted/invalid users
+    }
         $array['image'] = $CFG->wwwroot . "/pluginfile.php/$usercontext->id/user/icon/f1";
         $badges = $DB->get_records('badge_issued', array('userid' => $row->id));
         $array['name'] = $row->firstname . ' ' . $row->lastname;

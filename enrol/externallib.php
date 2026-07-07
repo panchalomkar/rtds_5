@@ -411,10 +411,15 @@ class core_enrol_external extends external_api {
                 );
             }
 
-            $courseimage = \core_course\external\course_summary_exporter::get_course_image($course);
-            if (!$courseimage) {
-                $courseimage = $OUTPUT->get_generated_url_for_course($context);
-            }
+$courseimage = '';
+
+if (!empty($overviewfiles)) {
+    $courseimage = $overviewfiles[0]['fileurl'];
+}
+
+if (empty($courseimage)) {
+    $courseimage = $OUTPUT->get_generated_url_for_course($context);
+}
 
             $courseresult = [
                 'id' => $course->id,

@@ -1,0 +1,55 @@
+<?php
+defined('MOODLE_INTERNAL') || die();
+
+$tasks = [
+    [
+        'classname'  => '\local_learningtwin\task\calculate_metrics',
+        'blocking'   => 0,
+        'minute'     => '*/30',
+        'hour'       => '*',
+        'day'        => '*',
+        'month'      => '*',
+        'dayofweek'  => '*',
+        'disabled'   => 0,
+    ],
+    [
+        'classname'  => '\local_learningtwin\task\update_predictions',
+        'blocking'   => 0,
+        'minute'     => '0',
+        'hour'       => '*/2',
+        'day'        => '*',
+        'month'      => '*',
+        'dayofweek'  => '*',
+        'disabled'   => 0,
+    ],
+    [
+        'classname'  => '\local_learningtwin\task\generate_recommendations',
+        'blocking'   => 0,
+        'minute'     => '30',
+        'hour'       => '1',
+        'day'        => '*',
+        'month'      => '*',
+        'dayofweek'  => '*',
+        'disabled'   => 0,
+    ],
+    [
+        'classname'  => '\local_learningtwin\task\update_team_cache',
+        'blocking'   => 0,
+        'minute'     => '0',
+        'hour'       => '0',
+        'day'        => '*',
+        'month'      => '*',
+        'dayofweek'  => '*',
+        'disabled'   => 0,
+    ],
+    [
+        'classname'  => '\local_learningtwin\task\build_twin_profiles',
+        'blocking'   => 0,
+        'minute'     => '0',
+        'hour'       => '3',
+        'day'        => '*',
+        'month'      => '*',
+        'dayofweek'  => '*',
+        'disabled'   => 0,
+    ],
+];

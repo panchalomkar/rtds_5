@@ -289,7 +289,7 @@ class EnrollByProfileUser {
     public function get_user_fields_all(){ 
         global $DB,$CFG;  
         $fields = $DB->get_records_sql('select * from {user_info_field} where categoryid <> 1 ') ;  
-        $user = $DB->get_records_sql("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'mdl_user' AND COLUMN_NAME IN ('Username','firstname','lastname','email','City','Country','Firstaccess','moodlenetprofile','Company','Subordinates','Marketing','Sales','Flag','Designation','role','tenant')"); 
+        $user = $DB->get_records_sql("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'mdl_user' AND COLUMN_NAME IN ('Username','firstname','lastname','email','City','Country','Firstaccess','Company','Subordinates','Marketing','Sales','Flag','Designation','role','tenant')"); 
          
         $user = array_keys($user);  
         for ($i=0; $i < count($user); $i++) { 

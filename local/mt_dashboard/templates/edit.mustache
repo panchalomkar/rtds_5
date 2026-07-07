@@ -1,3 +1,6 @@
+<style>
+.nav-tabs a[title="E-commerce"]{display:none;}
+</style>
 <div class="tab-wrapper ">
 <!-- Top Header -->
 <div class="w-full bg-gradient-to-r from-slate-400 to-slate-700 p-10 rounded-xl mb-6">
@@ -36,7 +39,7 @@
   </div>
 </div>
 <div class="mb-6 d-flex justify-row items-center">
-<div class="bg-white rounded-xl p-4 col-md-9">
+<div class="bg-white rounded-xl p-4 col-md-9  {{#is_tab_6}}e-commer{{/is_tab_6}}">
   {{{tabhtml}}}
 </div>
   <div class="relative col-md-3 d-none">

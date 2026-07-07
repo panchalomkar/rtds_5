@@ -1,0 +1,110 @@
+{{!
+  Admin Dashboard template — platform analytics.
+  JSON for charts passed via AMD init, not embedded in template.
+}}
+<div class="lt-wrap">
+    {{> local_learningtwin/nav_tabs}}
+    <div class="lt-container">
+        <div class="lt-page-header">
+            <div>
+                <h1 class="lt-page-header__title">{{#str}}admin_dashboard, local_learningtwin{{/str}}</h1>
+                <p class="lt-page-header__subtitle">{{#str}}platform_analytics_subtitle, local_learningtwin{{/str}}</p>
+            </div>
+            <div class="lt-page-header__actions">
+                <a href="{{topics_url}}" class="lt-btn lt-btn--outline lt-btn--sm">{{#str}}manage_topics, local_learningtwin{{/str}}</a>
+                <a href="{{export_url}}" class="lt-btn lt-btn--secondary lt-btn--sm">&#8595; {{#str}}export_data, local_learningtwin{{/str}}</a>
+            </div>
+        </div>
+
+        <div class="lt-kpi-grid">
+            <div class="lt-kpi lt-kpi--primary">
+                <div class="lt-kpi__label">{{#str}}total_users, local_learningtwin{{/str}}</div>
+                <div class="lt-kpi__value">{{total_users}}</div>
+                <div class="lt-kpi__sub">{{tracked_users}} {{#str}}tracked, local_learningtwin{{/str}}</div>
+            </div>
+            <div class="lt-kpi">
+                <div class="lt-kpi__label">{{#str}}total_events, local_learningtwin{{/str}}</div>
+                <div class="lt-kpi__value">{{total_events}}</div>
+                <div class="lt-kpi__sub">{{#str}}raw_activity_records, local_learningtwin{{/str}}</div>
+            </div>
+            <div class="lt-kpi lt-kpi--success">
+                <div class="lt-kpi__label">{{#str}}avg_twin_score, local_learningtwin{{/str}}</div>
+                <div class="lt-kpi__value">{{avg_twin_score}}</div>
+                <div class="lt-kpi__sub">{{#str}}platform_wide, local_learningtwin{{/str}}</div>
+            </div>
+            <div class="lt-kpi lt-kpi--danger">
+                <div class="lt-kpi__label">{{#str}}at_risk, local_learningtwin{{/str}}</div>
+                <div class="lt-kpi__value">{{risk_distribution.high}}</div>
+                <div class="lt-kpi__sub">{{#str}}high_risk_platform, local_learningtwin{{/str}}</div>
+            </div>
+            <div class="lt-kpi">
+                <div class="lt-kpi__label">{{#str}}prediction_accuracy, local_learningtwin{{/str}}</div>
+                <div class="lt-kpi__value">{{prediction_accuracy.accuracy_pct}}<span style="font-size:1rem;font-weight:400">%</span></div>
+                <div class="lt-kpi__sub">{{prediction_accuracy.evaluated}} {{#str}}evaluated, local_learningtwin{{/str}}</div>
+            </div>
+            <div class="lt-kpi lt-kpi--success">
+                <div class="lt-kpi__label">{{#str}}ai_success_rate, local_learningtwin{{/str}}</div>
+                <div class="lt-kpi__value">{{ai_stats.success_rate}}<span style="font-size:1rem;font-weight:400">%</span></div>
+                <div class="lt-kpi__sub">{{ai_stats.total_calls}} {{#str}}api_calls, local_learningtwin{{/str}} &middot; {{ai_stats.avg_latency_ms}}ms</div>
+            </div>
+        </div>
+
+        <div class="lt-grid lt-grid--2 lt-mb-3">
+            <div class="lt-card">
+                <div class="lt-card__header">
+                    <h3 class="lt-card__title">{{#str}}engagement_trends, local_learningtwin{{/str}}</h3>
+                    <span class="lt-text-sm lt-text-muted">{{#str}}last_30_days, local_learningtwin{{/str}}</span>
+                </div>
+                <div class="lt-card__body"><div class="lt-chart-wrap" style="height:220px"><canvas id="lt-platform-trend"></canvas></div></div>
+            </div>
+            <div class="lt-card">
+                <div class="lt-card__header"><h3 class="lt-card__title">{{#str}}risk_distribution, local_learningtwin{{/str}}</h3></div>
+                <div class="lt-card__body">
+                    <div class="lt-chart-wrap" style="height:180px"><canvas id="lt-admin-risk-donut"></canvas></div>
+                    <div style="display:flex;justify-content:center;gap:16px;margin-top:12px;font-size:12px">
+                        <span><span class="lt-badge lt-badge--high" style="margin-right:4px">High</span>{{risk_distribution.high}}</span>
+                        <span><span class="lt-badge lt-badge--medium" style="margin-right:4px">Med</span>{{risk_distribution.medium}}</span>
+                        <span><span class="lt-badge lt-badge--low" style="margin-right:4px">Low</span>{{risk_distribution.low}}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="lt-card lt-mb-3">
+            <div class="lt-card__header"><h3 class="lt-card__title">{{#str}}course_effectiveness_ranking, local_learningtwin{{/str}}</h3></div>
+            <div class="lt-card__body" style="padding:0">
+                <div style="overflow-x:auto">
+                    <table class="lt-team-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>{{#str}}course, local_learningtwin{{/str}}</th>
+                                <th>{{#str}}learners, local_learningtwin{{/str}}</th>
+                                <th>{{#str}}avg_completion_prob, local_learningtwin{{/str}}</th>
+                                <th>{{#str}}avg_score, local_learningtwin{{/str}}</th>
+                                <th>{{#str}}effectiveness_bar, local_learningtwin{{/str}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {{#course_rankings}}
+                        <tr>
+                            <td class="lt-text-muted lt-text-sm">{{rank}}</td>
+                            <td class="lt-fw-600">{{coursename}}</td>
+                            <td>{{learner_count}}</td>
+                            <td>{{avg_completion}}%</td>
+                            <td>{{avg_score}}%</td>
+                            <td><div class="lt-progress" style="min-width:80px"><div class="lt-progress__bar" style="width:{{avg_completion}}%"></div></div></td>
+                        </tr>
+                        {{/course_rankings}}
+                        {{^course_rankings}}
+                        <tr><td colspan="6" class="lt-empty" style="padding:32px;text-align:center">
+                            <div class="lt-empty__title">{{#str}}no_data_yet, local_learningtwin{{/str}}</div>
+                        </td></tr>
+                        {{/course_rankings}}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

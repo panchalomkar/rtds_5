@@ -1252,7 +1252,16 @@ private function get_admin_icon_svg(string $icon): string {
     /**
      * Returns the url of the custom favicon.
      */
-    public function favicon() {
+      public function favicon() {
+        $id = '';
+        if (!empty($SESSION->currenteditingcompany)) {
+            $id = $SESSION->currenteditingcompany;
+        } else if (\iomad::is_company_user()) {
+            $id = \iomad::is_company_user();
+        }
+        if (!empty($id)) {
+            return \theme_remui\toolbox::setting_file_url('tenant_favicon_' . $id, 'tenant_favicon_' . $id);
+        }
         $favicon = \theme_remui\toolbox::setting_file_url('faviconurl', 'faviconurl');
         if (empty($favicon)) {
             return \theme_remui\toolbox::image_url('favicon', 'theme');

@@ -1,0 +1,78 @@
+{{!
+  Simulation Tool template.
+  JS config passed via AMD init from simulate.php.
+}}
+<div class="lt-wrap">
+    {{> local_learningtwin/nav_tabs}}
+    <div class="lt-container">
+        <div class="lt-page-header">
+            <div>
+                <h1 class="lt-page-header__title">{{#str}}what_if_simulation, local_learningtwin{{/str}}</h1>
+                <p class="lt-page-header__subtitle">{{#str}}simulation_subtitle, local_learningtwin{{/str}}</p>
+            </div>
+        </div>
+
+        <div class="lt-card lt-mb-3">
+            <div class="lt-card__header"><h3 class="lt-card__title">{{#str}}select_course, local_learningtwin{{/str}}</h3></div>
+            <div class="lt-card__body">
+                <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+                    <div class="lt-form-group" style="flex:1;min-width:240px;margin:0">
+                        <label class="lt-label">{{#str}}course, local_learningtwin{{/str}}</label>
+                        <select class="lt-select" id="lt-sim-course">
+                            <option value="">-- {{#str}}select_course, local_learningtwin{{/str}} --</option>
+                            {{#courses}}
+                            <option value="{{id}}"{{#selected}} selected{{/selected}}>{{name}}</option>
+                            {{/courses}}
+                        </select>
+                    </div>
+                    <button class="lt-btn lt-btn--primary" id="lt-sim-load-btn">{{#str}}load, local_learningtwin{{/str}}</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="lt-sim-panel" class="lt-sim-panel" style="display:none">
+            <div>
+                <div class="lt-card">
+                    <div class="lt-card__header"><h3 class="lt-card__title">{{#str}}scenario, local_learningtwin{{/str}}</h3></div>
+                    <div class="lt-card__body">
+                        <div style="display:flex;flex-direction:column;gap:10px" id="lt-scenario-types">
+                            <div class="lt-sim-control lt-sim-control--active" data-type="duration_change">
+                                <div class="lt-sim-control__title">&#9201; {{#str}}sim_duration, local_learningtwin{{/str}}</div>
+                                <div class="lt-sim-control__desc">{{#str}}sim_duration_desc, local_learningtwin{{/str}}</div>
+                            </div>
+                            <div class="lt-sim-control" data-type="module_removal">
+                                <div class="lt-sim-control__title">&#9986; {{#str}}sim_module_removal, local_learningtwin{{/str}}</div>
+                                <div class="lt-sim-control__desc">{{#str}}sim_removal_desc, local_learningtwin{{/str}}</div>
+                            </div>
+                            <div class="lt-sim-control" data-type="module_reorder">
+                                <div class="lt-sim-control__title">&#8597; {{#str}}sim_reorder, local_learningtwin{{/str}}</div>
+                                <div class="lt-sim-control__desc">{{#str}}sim_reorder_desc, local_learningtwin{{/str}}</div>
+                            </div>
+                            <div class="lt-sim-control" data-type="language_change">
+                                <div class="lt-sim-control__title">&#127760; {{#str}}sim_language, local_learningtwin{{/str}}</div>
+                                <div class="lt-sim-control__desc">{{#str}}sim_language_desc, local_learningtwin{{/str}}</div>
+                            </div>
+                        </div>
+                        <div id="lt-sim-params" style="margin-top:16px"></div>
+                        <button class="lt-btn lt-btn--primary lt-w-100 lt-mt-2" id="lt-sim-run-btn">{{#str}}run_simulation, local_learningtwin{{/str}}</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lt-card">
+                <div class="lt-card__header">
+                    <h3 class="lt-card__title">{{#str}}projected_impact, local_learningtwin{{/str}}</h3>
+                    <span id="lt-sim-scenario-label" class="lt-badge lt-badge--info">{{#str}}sim_duration, local_learningtwin{{/str}}</span>
+                </div>
+                <div class="lt-card__body">
+                    <div id="lt-sim-placeholder" class="lt-empty" style="padding:48px">
+                        <div class="lt-empty__title">{{#str}}select_scenario, local_learningtwin{{/str}}</div>
+                        <div class="lt-empty__desc">{{#str}}run_simulation_hint, local_learningtwin{{/str}}</div>
+                    </div>
+                    <div id="lt-sim-result-body" class="lt-hidden"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

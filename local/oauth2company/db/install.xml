@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="local/oauth2company/db" VERSION="20240423" COMMENT="XMLDB file for local_oauth2company"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
+>
+  <TABLES>
+    <TABLE NAME="local_oauth2company_log" COMMENT="Log of company assignments made by this plugin">
+      <FIELDS>
+        <FIELD NAME="id"          TYPE="int"  LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid"      TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0" COMMENT="Moodle user id"/>
+        <FIELD NAME="companyid"   TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0" COMMENT="IOMAD company id"/>
+        <FIELD NAME="issuerid"    TYPE="int"  LENGTH="10" NOTNULL="false"             COMMENT="OAuth2 issuer id used for login"/>
+        <FIELD NAME="action"      TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="assigned" COMMENT="assigned|skipped|error"/>
+        <FIELD NAME="timecreated" TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="details"     TYPE="text"             NOTNULL="false"             COMMENT="Extra diagnostic info"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="fk_userid"  TYPE="foreign" FIELDS="userid"  REFTABLE="user"   REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="idx_userid"    UNIQUE="false" FIELDS="userid"/>
+        <INDEX NAME="idx_companyid" UNIQUE="false" FIELDS="companyid"/>
+        <INDEX NAME="idx_timecreated" UNIQUE="false" FIELDS="timecreated"/>
+      </INDEXES>
+    </TABLE>
+  </TABLES>
+</XMLDB>

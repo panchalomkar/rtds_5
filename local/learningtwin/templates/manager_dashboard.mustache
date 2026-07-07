@@ -1,0 +1,148 @@
+{{!
+  Manager Dashboard template.
+  JSON data for charts is passed via AMD init config from manager.php, NOT embedded here.
+}}
+<div class="lt-wrap">
+    {{> local_learningtwin/nav_tabs}}
+
+    <div class="lt-container">
+        <div class="lt-page-header">
+            <div>
+                <h1 class="lt-page-header__title">{{#str}}team_overview, local_learningtwin{{/str}}</h1>
+                <p class="lt-page-header__subtitle">{{#str}}team_subtitle, local_learningtwin{{/str}}</p>
+            </div>
+        </div>
+
+        <div class="lt-kpi-grid">
+            <div class="lt-kpi lt-kpi--primary">
+                <div class="lt-kpi__label">{{#str}}team_size, local_learningtwin{{/str}}</div>
+                <div class="lt-kpi__value">0</div>
+                <div class="lt-kpi__sub">{{#str}}active_learners, local_learningtwin{{/str}}</div>
+            </div>
+            <div class="lt-kpi">
+                <div class="lt-kpi__label">{{#str}}avg_completion_prob, local_learningtwin{{/str}}</div>
+                <div class="lt-kpi__value">0<span style="font-size:1rem;font-weight:400">%</span></div>
+                <div class="lt-kpi__sub">{{#str}}team_average, local_learningtwin{{/str}}</div>
+            </div>
+            <div class="lt-kpi lt-kpi--danger">
+                <div class="lt-kpi__label">{{#str}}at_risk, local_learningtwin{{/str}}</div>
+                <div class="lt-kpi__value">{{risk_distribution.high}}</div>
+                <div class="lt-kpi__sub">{{#str}}high_risk_learners, local_learningtwin{{/str}}</div>
+            </div>
+            <div class="lt-kpi lt-kpi--warning">
+                <div class="lt-kpi__label">{{#str}}medium_risk, local_learningtwin{{/str}}</div>
+                <div class="lt-kpi__value">{{risk_distribution.medium}}</div>
+                <div class="lt-kpi__sub">{{#str}}need_attention, local_learningtwin{{/str}}</div>
+            </div>
+        </div>
+
+        <div class="lt-grid lt-grid--12 lt-mb-3">
+            <div class="lt-card">
+                <div class="lt-card__header"><h3 class="lt-card__title">{{#str}}risk_distribution, local_learningtwin{{/str}}</h3></div>
+                <div class="lt-card__body">
+                    <div class="lt-chart-wrap" style="height:200px"><canvas id="lt-risk-donut"></canvas></div>
+                    <div style="display:flex;justify-content:center;gap:16px;margin-top:12px;font-size:12px">
+                        <span><span class="lt-badge lt-badge--high" style="margin-right:4px">High</span>{{risk_distribution.high}}</span>
+                        <span><span class="lt-badge lt-badge--medium" style="margin-right:4px">Med</span>{{risk_distribution.medium}}</span>
+                        <span><span class="lt-badge lt-badge--low" style="margin-right:4px">Low</span>{{risk_distribution.low}}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="lt-card">
+                <div class="lt-card__header"><h3 class="lt-card__title">{{#str}}course_effectiveness, local_learningtwin{{/str}}</h3></div>
+                <div class="lt-card__body">
+                    <div class="lt-chart-wrap" style="height:240px"><canvas id="lt-effectiveness-chart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="lt-card lt-mb-3">
+            <div class="lt-card__header">
+                <h3 class="lt-card__title">{{#str}}team_members, local_learningtwin{{/str}}</h3>
+                <input type="text" id="lt-member-search" class="lt-input"
+                       style="width:200px;padding:5px 10px;font-size:12px"
+                       placeholder="{{#str}}search_members, local_learningtwin{{/str}}">
+            </div>
+            <div class="lt-card__body" style="padding:0">
+                <div style="overflow-x:auto">
+                    <table class="lt-team-table" id="lt-team-table">
+                        <thead>
+                            <tr>
+                                <th>{{#str}}name, local_learningtwin{{/str}}</th>
+                                <th>{{#str}}twin_score, local_learningtwin{{/str}}</th>
+                                <th>{{#str}}completion_prob, local_learningtwin{{/str}}</th>
+                                <th>{{#str}}avg_score, local_learningtwin{{/str}}</th>
+                                <th>{{#str}}risk_level, local_learningtwin{{/str}}</th>
+                                <th>{{#str}}pattern, local_learningtwin{{/str}}</th>
+                                <th>{{#str}}courses, local_learningtwin{{/str}}</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {{#team_members}}
+                        <tr data-name="{{fullname}}">
+                            <td class="lt-team-table__name">{{fullname}}</td>
+                            <td><strong>{{twin_score}}</strong></td>
+                            <td>
+                                <div style="display:flex;align-items:center;gap:8px">
+                                    <div class="lt-progress" style="flex:1;min-width:60px">
+                                        <div class="lt-progress__bar" style="width:{{completion_probability}}%"></div>
+                                    </div>
+                                    <span class="lt-text-sm">{{completion_probability}}%</span>
+                                </div>
+                            </td>
+                            <td>{{avg_score}}%</td>
+                            <td><span class="lt-badge lt-badge--{{risk_level}}">{{risk_level}}</span></td>
+                            <td><span class="lt-badge lt-badge--info">{{learning_pattern}}</span></td>
+                            <td>{{completed_courses}}/{{total_courses}}</td>
+                            <td>
+                                <a href="{{wwwroot}}local/learningtwin/dashboard.php?userid={{userid}}"
+                                   class="lt-btn lt-btn--ghost lt-btn--sm">View</a>
+                            </td>
+                        </tr>
+                        {{/team_members}}
+                        {{^team_members}}
+                        <tr><td colspan="8" class="lt-empty" style="padding:32px;text-align:center">
+                            <div class="lt-empty__title">{{#str}}no_team_members, local_learningtwin{{/str}}</div>
+                            <div class="lt-empty__desc">{{#str}}setup_team_mapping, local_learningtwin{{/str}}</div>
+                        </td></tr>
+                        {{/team_members}}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="lt-grid lt-grid--21 lt-mb-3">
+            <div class="lt-card">
+                <div class="lt-card__header">
+                    <h3 class="lt-card__title">{{#str}}risk_heatmap, local_learningtwin{{/str}}</h3>
+                    <span class="lt-text-sm lt-text-muted">{{#str}}user_vs_topic, local_learningtwin{{/str}}</span>
+                </div>
+                <div class="lt-card__body lt-heatmap" id="lt-heatmap-container">
+                    <div class="lt-loading"><div class="lt-spinner"></div></div>
+                </div>
+            </div>
+            <div class="lt-card">
+                <div class="lt-card__header"><h3 class="lt-card__title">{{#str}}interventions, local_learningtwin{{/str}}</h3></div>
+                <div class="lt-card__body">
+                    {{#interventions}}
+                    <div class="lt-intervention lt-intervention--{{priority}}">
+                        <div>
+                            <div class="lt-intervention__name">{{fullname}}</div>
+                            <div class="lt-intervention__action">{{action}}</div>
+                        </div>
+                    </div>
+                    {{/interventions}}
+                    {{^interventions}}
+                    <div class="lt-empty">
+                        <div class="lt-empty__title">{{#str}}no_interventions, local_learningtwin{{/str}}</div>
+                        <div class="lt-empty__desc">{{#str}}team_on_track, local_learningtwin{{/str}}</div>
+                    </div>
+                    {{/interventions}}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

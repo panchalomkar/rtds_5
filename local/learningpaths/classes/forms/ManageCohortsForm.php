@@ -138,12 +138,31 @@ $cohorts = is_array($cohorts) ? $cohorts : [];
         if($lp->companyid > 0){
             return false;
         }else{
-           
-            $record = $DB->get_record('company_cohorts', ['cohortid' => $cohortid]);
-            if($record){ 
-                $companyname = $DB->get_record('company', ['id' => $record->companyid]);
-                $companylabel = '<span class="badge badge-primary companylabel">'.$companyname->name.'</span>';
+           // ✅ Check if company_cohorts table exists
+    if ($DB->get_manager()->table_exists('company_cohorts')) {
+
+        $record = $DB->get_record('company_cohorts', ['cohortid' => $cohortid]);
+
+        if ($record) {
+            $companyname = $DB->get_record('company', ['id' => $record->companyid]);
+
+            if ($companyname) {
+                $companylabel = '<span class="badge badge-primary companylabel">'
+                              . format_string($companyname->name) .
+                              '</span>';
             }
+        }
+
+    } else {
+        // ✅ Fallback to core Moodle cohort
+        $cohort = $DB->get_record('cohort', ['id' => $cohortid]);
+
+        if ($cohort) {
+            $companylabel = '<span class="badge badge-secondary">'
+                          . format_string($cohort->name) .
+                          '</span>';
+        }
+    }
             return $companylabel;
         }
     }

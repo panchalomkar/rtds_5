@@ -1,0 +1,212 @@
+{{!
+  Learner Dashboard template.
+  All variables must be pre-set by data_service + renderer before this template is called.
+  JS data is passed via AMD module config (js_call_amd), NOT embedded in this template.
+}}
+<div class="lt-wrap">
+    {{> local_learningtwin/nav_tabs}}
+
+    <div class="lt-container">
+
+        <div class="lt-page-header">
+            <div>
+                <h1 class="lt-page-header__title">{{#str}}learner_dashboard, local_learningtwin{{/str}}</h1>
+                <p class="lt-page-header__subtitle">{{viewuser.fullname}}</p>
+            </div>
+            <div class="lt-page-header__actions">
+                {{#show_admin_tab}}
+                <a href="{{admin_url}}" class="lt-btn lt-btn--outline lt-btn--sm">{{#str}}admin_dashboard, local_learningtwin{{/str}}</a>
+                {{/show_admin_tab}}
+            </div>
+        </div>
+
+        {{#next_action}}
+        {{#has_action}}
+        <div class="lt-next-action">
+            <div>
+                <div class="lt-next-action__label">{{#str}}next_action, local_learningtwin{{/str}}</div>
+                <div class="lt-next-action__text">{{text}}</div>
+            </div>
+            <a href="{{url}}" class="lt-btn lt-btn--secondary">{{#str}}start_now, local_learningtwin{{/str}} &rarr;</a>
+        </div>
+        {{/has_action}}
+        {{/next_action}}
+
+        <div class="lt-kpi-grid">
+            <div class="lt-kpi lt-kpi--primary">
+                <div class="lt-kpi__label">{{#str}}twin_score, local_learningtwin{{/str}}</div>
+                <div class="lt-kpi__value">{{profile.twin_score}}</div>
+                <div class="lt-kpi__sub">{{#str}}out_of_100, local_learningtwin{{/str}}</div>
+            </div>
+            <div class="lt-kpi">
+                <div class="lt-kpi__label">{{#str}}completion_probability, local_learningtwin{{/str}}</div>
+                <div class="lt-kpi__value">{{profile.completion_probability}}<span style="font-size:1rem;font-weight:400">%</span></div>
+                <div class="lt-kpi__sub">{{#str}}predicted, local_learningtwin{{/str}}</div>
+            </div>
+            <div class="lt-kpi lt-kpi--success">
+                <div class="lt-kpi__label">{{#str}}courses_completed, local_learningtwin{{/str}}</div>
+                <div class="lt-kpi__value">0<span style="font-size:1rem;font-weight:400">/1</span></div>
+                <div class="lt-kpi__sub">{{#str}}total_enrolled, local_learningtwin{{/str}}</div>
+            </div>
+            <div class="lt-kpi">
+                <div class="lt-kpi__label">{{#str}}avg_score, local_learningtwin{{/str}}</div>
+                <div class="lt-kpi__value">{{profile.avg_score}}<span style="font-size:1rem;font-weight:400">%</span></div>
+                <div class="lt-kpi__sub">{{#str}}across_all_courses, local_learningtwin{{/str}}</div>
+            </div>
+            <div class="lt-kpi">
+                <div class="lt-kpi__label">{{#str}}time_invested, local_learningtwin{{/str}}</div>
+                <div class="lt-kpi__value">{{profile.total_time_hours}}<span style="font-size:1rem;font-weight:400">h</span></div>
+                <div class="lt-kpi__sub">{{#str}}total_learning_time, local_learningtwin{{/str}}</div>
+            </div>
+            <div class="lt-kpi {{#profile.risk_high}}lt-kpi--danger{{/profile.risk_high}}{{#profile.risk_medium}}lt-kpi--warning{{/profile.risk_medium}}{{#profile.risk_low}}lt-kpi--success{{/profile.risk_low}}">
+                <div class="lt-kpi__label">{{#str}}risk_level, local_learningtwin{{/str}}</div>
+                <div class="lt-kpi__value" style="font-size:1.2rem;padding-top:4px">
+                    <span class="lt-badge lt-badge--{{profile.risk_level}}">{{profile.risk_level}}</span>
+                </div>
+                <div class="lt-kpi__sub">{{#str}}based_on_activity, local_learningtwin{{/str}}</div>
+            </div>
+        </div>
+
+        <div class="lt-grid lt-grid--12 lt-mb-3">
+            <div class="lt-card">
+                <div class="lt-card__header">
+                    <h3 class="lt-card__title">{{#str}}learning_profile, local_learningtwin{{/str}}</h3>
+                </div>
+                <div class="lt-card__body">
+                    <div class="lt-twin-score">
+                        <div class="lt-twin-score__gauge">
+                            <canvas id="lt-gauge-chart" width="160" height="160"></canvas>
+                            <div class="lt-twin-score__value">
+                                <span class="lt-twin-score__num">{{profile.twin_score}}</span>
+                                <span class="lt-twin-score__label">{{#str}}twin_score, local_learningtwin{{/str}}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lt-mt-2">
+                        <div class="lt-text-sm lt-text-muted" style="margin-bottom:6px">{{#str}}confidence_score, local_learningtwin{{/str}}</div>
+                        <div class="lt-confidence-meter">
+                            <div class="lt-confidence-meter__track">
+                                <div class="lt-confidence-meter__fill" style="width:{{profile.confidence_score}}%"></div>
+                            </div>
+                            <span class="lt-confidence-meter__value">{{profile.confidence_score}}%</span>
+                        </div>
+                    </div>
+                    <div class="lt-mt-3" style="display:flex;gap:16px;flex-wrap:wrap;">
+                        <div>
+                            <div class="lt-text-sm lt-text-muted">{{#str}}learning_pattern, local_learningtwin{{/str}}</div>
+                            <span class="lt-badge lt-badge--info" style="margin-top:5px;display:inline-flex">{{profile.learning_pattern}}</span>
+                        </div>
+                        <div>
+                            <div class="lt-text-sm lt-text-muted">{{#str}}engagement_pattern, local_learningtwin{{/str}}</div>
+                            <span class="lt-badge lt-badge--info" style="margin-top:5px;display:inline-flex">{{profile.engagement_pattern}}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lt-card">
+                <div class="lt-card__header">
+                    <h3 class="lt-card__title">{{#str}}engagement_trend, local_learningtwin{{/str}}</h3>
+                    <span class="lt-text-sm lt-text-muted">{{#str}}last_30_days, local_learningtwin{{/str}}</span>
+                </div>
+                <div class="lt-card__body">
+                    <div class="lt-chart-wrap" style="height:250px"><canvas id="lt-engagement-chart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="lt-grid lt-grid--2 lt-mb-3">
+            <div class="lt-card">
+                <div class="lt-card__header">
+                    <h3 class="lt-card__title">{{#str}}skill_vector, local_learningtwin{{/str}}</h3>
+                </div>
+                <div class="lt-card__body">
+                    {{#skill_vectors}}
+                    <div class="lt-skill-row">
+                        <span class="lt-skill-row__label" title="{{topic}}">{{topic}}</span>
+                        <div class="lt-progress">
+                            <div class="lt-progress__bar {{#weak}}lt-progress__bar--danger{{/weak}}{{^weak}}lt-progress__bar--success{{/weak}}"
+                                 style="width:{{mastery}}%"></div>
+                        </div>
+                        <span class="lt-skill-row__value">{{mastery}}%</span>
+                    </div>
+                    {{/skill_vectors}}
+                    {{^skill_vector}}
+                    <div class="lt-empty">
+                        <div class="lt-empty__title">{{#str}}no_topics_yet, local_learningtwin{{/str}}</div>
+                        <div class="lt-empty__desc">{{#str}}complete_activities, local_learningtwin{{/str}}</div>
+                    </div>
+                    {{/skill_vector}}
+                    <div class="lt-chart-wrap lt-mt-3" style="height:200px"><canvas id="lt-skill-radar"></canvas></div>
+                </div>
+            </div>
+
+            <div class="lt-card">
+                <div class="lt-card__header">
+                    <h3 class="lt-card__title">{{#str}}predicted_vs_actual, local_learningtwin{{/str}}</h3>
+                </div>
+                <div class="lt-card__body">
+                    {{#predictions}}
+                    <div style="margin-bottom:16px">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+                            <span class="lt-text-sm" style="font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px">{{coursename}}</span>
+                            <span class="lt-badge lt-badge--{{risk_level}}">{{risk_level}}</span>
+                        </div>
+                        <div style="display:flex;gap:8px;align-items:center">
+                            <div class="lt-progress" style="flex:1">
+                                <div class="lt-progress__bar" style="width:{{completion_probability}}%"></div>
+                            </div>
+                            <span class="lt-text-sm lt-text-muted" style="min-width:34px;text-align:right">{{completion_probability}}%</span>
+                        </div>
+                        <div class="lt-text-sm lt-text-muted" style="margin-top:3px">
+                            {{#str}}predicted_score, local_learningtwin{{/str}}: <strong>{{predicted_score}}%</strong>
+                            {{#has_actual}}&nbsp;&middot;&nbsp;Actual: <strong>{{actual_score}}%</strong>{{/has_actual}}
+                        </div>
+                    </div>
+                    {{/predictions}}
+                    {{^predictions}}
+                    <div class="lt-empty">
+                        <div class="lt-empty__title">{{#str}}no_predictions_yet, local_learningtwin{{/str}}</div>
+                    </div>
+                    {{/predictions}}
+                </div>
+            </div>
+        </div>
+
+        <div class="lt-card lt-mb-3">
+            <div class="lt-card__header">
+                <h3 class="lt-card__title">{{#str}}recommended_path, local_learningtwin{{/str}}</h3>
+                <span class="lt-badge lt-badge--info">{{#str}}personalised, local_learningtwin{{/str}}</span>
+            </div>
+            <div class="lt-card__body">
+                {{#recommendations}}
+                <div class="lt-reco-item" id="lt-reco-{{id}}">
+                    <div class="lt-reco-item__icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                    </div>
+                    <div class="lt-reco-item__content">
+                        <div class="lt-reco-item__course">{{coursenames}}</div>
+                        <div class="lt-reco-item__name">{{modnames}}</div>
+                        <div class="lt-reco-item__reason">{{reasons}}</div>
+                        {{#has_insight}}
+                        <div class="lt-reco-item__reason" style="margin-top:5px;font-style:italic;color:var(--lt-secondary)">{{ai_insight}}</div>
+                        {{/has_insight}}
+                        <div class="lt-reco-item__actions">
+                            <a href="{{url}}" class="lt-btn lt-btn--primary lt-btn--sm">{{#str}}start, local_learningtwin{{/str}}</a>
+                            <button class="lt-btn lt-btn--ghost lt-btn--sm" data-dismiss-id="{{id}}">{{#str}}dismiss, local_learningtwin{{/str}}</button>
+                        </div>
+                    </div>
+                    <span class="lt-badge lt-badge--info" style="flex-shrink:0">{{rtype}}</span>
+                </div>
+                {{/recommendations}}
+                {{^recommendations}}
+                <div class="lt-empty">
+                    <div class="lt-empty__title">{{#str}}no_recommendations, local_learningtwin{{/str}}</div>
+                    <div class="lt-empty__desc">{{#str}}keep_learning, local_learningtwin{{/str}}</div>
+                </div>
+                {{/recommendations}}
+            </div>
+        </div>
+
+    </div>
+</div>

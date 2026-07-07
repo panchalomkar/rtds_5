@@ -68,7 +68,19 @@ if ($attemptobj->get_userid() != $USER->id) {
         throw new moodle_exception('notyourattempt', 'quiz', $attemptobj->view_url());
     }
 }
+$context = context_module::instance($attemptobj->get_cm()->id);
 
+// Teacher/Admin capability check
+
+$PAGE->add_body_class('quiz-clean-ui-a');
+?>
+<style>
+.quiz-clean-ui-a .drawer-left,button[data-target="theme_remui-drawers-courseindex"], .quiz-clean-ui-a .breadcrumb {
+    display: none !important;
+}
+#page-mod-quiz-attempt.quiz-clean-ui-a #page{margin-left:0px !important; margin-right: 298px !important;}
+</style>
+<?php
 // Check capabilities and block settings.
 if (!$attemptobj->is_preview_user()) {
     $attemptobj->require_capability('mod/quiz:attempt');

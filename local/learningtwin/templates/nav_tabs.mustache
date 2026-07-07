@@ -1,0 +1,40 @@
+{{!
+  Local Learning Twin — navigation tabs partial.
+  Renders as a horizontal sub-nav bar below the RemUI/theme header.
+  Variables: dashboard_url, manager_url, admin_url, simulation_url,
+             topics_url, show_manager_tab, show_admin_tab,
+             is_learner, is_manager, is_admin, is_simulation
+}}
+<nav class="lt-topnav" role="navigation" aria-label="{{#str}}pluginname, local_learningtwin{{/str}}">
+    <div class="lt-topnav__brand">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EC9706" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <circle cx="12" cy="12" r="3" fill="#EC9706" stroke="none"/>
+            <line x1="12" y1="3" x2="12" y2="7"/>
+            <line x1="12" y1="17" x2="12" y2="21"/>
+            <line x1="3" y1="12" x2="7" y2="12"/>
+            <line x1="17" y1="12" x2="21" y2="12"/>
+        </svg>
+        {{#str}}pluginname_short, local_learningtwin{{/str}}
+    </div>
+
+    <a href="{{dashboard_url}}" class="lt-topnav__tab{{#is_learner}} lt-topnav__tab--active{{/is_learner}}">
+        {{#str}}my_dashboard, local_learningtwin{{/str}}
+    </a>
+
+    {{#show_manager_tab}}
+    <a href="{{manager_url}}" class="lt-topnav__tab{{#is_manager}} lt-topnav__tab--active{{/is_manager}}">
+        {{#str}}team_overview, local_learningtwin{{/str}}
+    </a>
+    {{/show_manager_tab}}
+
+    {{#show_admin_tab}}
+    <a href="{{admin_url}}" class="lt-topnav__tab{{#is_admin}} lt-topnav__tab--active{{/is_admin}}">
+        {{#str}}admin_dashboard, local_learningtwin{{/str}}
+    </a>
+    {{/show_admin_tab}}
+
+    <a href="{{simulation_url}}" class="lt-topnav__tab{{#is_simulation}} lt-topnav__tab--active{{/is_simulation}}">
+        {{#str}}what_if_simulation, local_learningtwin{{/str}}
+    </a>
+</nav>

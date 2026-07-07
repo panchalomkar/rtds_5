@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="local/learningtwin/db" VERSION="20250101" COMMENT="XMLDB file for local_learningtwin">
+  <TABLES>
+
+    <TABLE NAME="learningtwin_events" COMMENT="Raw activity events from Moodle event system">
+      <FIELDS>
+        <FIELD NAME="id"           TYPE="int"  LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid"       TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="courseid"     TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="cmid"         TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="eventname"    TYPE="char" LENGTH="255" NOTNULL="true" DEFAULT=""/>
+        <FIELD NAME="component"    TYPE="char" LENGTH="100" NOTNULL="true" DEFAULT=""/>
+        <FIELD NAME="action"       TYPE="char" LENGTH="100" NOTNULL="true" DEFAULT=""/>
+        <FIELD NAME="target"       TYPE="char" LENGTH="100" NOTNULL="true" DEFAULT=""/>
+        <FIELD NAME="objectid"     TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="contextid"    TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="timecreated"  TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="timemodified" TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="other"        TYPE="text" NOTNULL="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="userid"          UNIQUE="false" FIELDS="userid"/>
+        <INDEX NAME="courseid"        UNIQUE="false" FIELDS="courseid"/>
+        <INDEX NAME="cmid"            UNIQUE="false" FIELDS="cmid"/>
+        <INDEX NAME="timecreated"     UNIQUE="false" FIELDS="timecreated"/>
+        <INDEX NAME="userid_courseid" UNIQUE="false" FIELDS="userid,courseid"/>
+      </INDEXES>
+    </TABLE>
+
+    <TABLE NAME="learningtwin_metrics" COMMENT="Normalised learning metrics per user per course module">
+      <FIELDS>
+        <FIELD NAME="id"                TYPE="int"    LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid"            TYPE="int"    LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="courseid"          TYPE="int"    LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="cmid"              TYPE="int"    LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="engagement_time"   TYPE="int"    LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="attempts"          TYPE="int"    LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="success_rate"      TYPE="number" LENGTH="10" DECIMALS="4"   NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="completion_status" TYPE="int"    LENGTH="2"  NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="interaction_depth" TYPE="number" LENGTH="10" DECIMALS="4"   NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="drop_off_point"    TYPE="number" LENGTH="10" DECIMALS="4"   NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="consistency_score" TYPE="number" LENGTH="10" DECIMALS="4"   NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="velocity"          TYPE="number" LENGTH="10" DECIMALS="4"   NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="struggle_index"    TYPE="number" LENGTH="10" DECIMALS="4"   NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="confidence_score"  TYPE="number" LENGTH="10" DECIMALS="4"   NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="timecreated"       TYPE="int"    LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="timemodified"      TYPE="int"    LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="userid"          UNIQUE="false" FIELDS="userid"/>
+        <INDEX NAME="courseid"        UNIQUE="false" FIELDS="courseid"/>
+        <INDEX NAME="userid_courseid" UNIQUE="false" FIELDS="userid,courseid"/>
+        <INDEX NAME="userid_cmid"     UNIQUE="false" FIELDS="userid,cmid"/>
+      </INDEXES>
+    </TABLE>
+
+    <TABLE NAME="learningtwin_profile" COMMENT="Per-user Learning Twin profile and skill vectors">
+      <FIELDS>
+        <FIELD NAME="id"                     TYPE="int"    LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid"                 TYPE="int"    LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="skill_vector"           TYPE="text"   NOTNULL="false"/>
+        <FIELD NAME="confidence_score"       TYPE="number" LENGTH="10" DECIMALS="4" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="risk_score"             TYPE="number" LENGTH="10" DECIMALS="4" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="completion_probability" TYPE="number" LENGTH="10" DECIMALS="4" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="learning_pattern"       TYPE="char"   LENGTH="50"  NOTNULL="false"/>
+        <FIELD NAME="engagement_pattern"     TYPE="char"   LENGTH="50"  NOTNULL="false"/>
+        <FIELD NAME="twin_score"             TYPE="number" LENGTH="10" DECIMALS="4" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="total_courses"          TYPE="int"    LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="completed_courses"      TYPE="int"    LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="avg_score"              TYPE="number" LENGTH="10" DECIMALS="4" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="total_time"             TYPE="int"    LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="timecreated"            TYPE="int"    LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="timemodified"           TYPE="int"    LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="userid"  TYPE="unique"  FIELDS="userid"/>
+      </KEYS>
+    </TABLE>
+
+    <TABLE NAME="learningtwin_topic_map" COMMENT="Maps course modules to learning topics">
+      <FIELDS>
+        <FIELD NAME="id"          TYPE="int"  LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="cmid"        TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="courseid"    TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="topicname"   TYPE="char" LENGTH="255" NOTNULL="true" DEFAULT=""/>
+        <FIELD NAME="topicslug"   TYPE="char" LENGTH="100" NOTNULL="true" DEFAULT=""/>
+        <FIELD NAME="difficulty"  TYPE="char" LENGTH="20"  NOTNULL="true" DEFAULT="medium"/>
+        <FIELD NAME="source"      TYPE="char" LENGTH="50"  NOTNULL="true" DEFAULT="manual"/>
+        <FIELD NAME="keywords"    TYPE="text" NOTNULL="false"/>
+        <FIELD NAME="timecreated" TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="cmid"     UNIQUE="false" FIELDS="cmid"/>
+        <INDEX NAME="courseid" UNIQUE="false" FIELDS="courseid"/>
+      </INDEXES>
+    </TABLE>
+
+    <TABLE NAME="learningtwin_predictions" COMMENT="Predicted completion probability and score per user per course">
+      <FIELDS>
+        <FIELD NAME="id"                     TYPE="int"    LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid"                 TYPE="int"    LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="courseid"               TYPE="int"    LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="completion_probability" TYPE="number" LENGTH="10" DECIMALS="4" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="predicted_score"        TYPE="number" LENGTH="10" DECIMALS="4" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="actual_score"           TYPE="number" LENGTH="10" DECIMALS="4" NOTNULL="false"/>
+        <FIELD NAME="risk_level"             TYPE="char"   LENGTH="20" NOTNULL="true" DEFAULT="low"/>
+        <FIELD NAME="risk_factors"           TYPE="text"   NOTNULL="false"/>
+        <FIELD NAME="model_version"          TYPE="char"   LENGTH="20" NOTNULL="true" DEFAULT="1.0.0"/>
+        <FIELD NAME="timecreated"            TYPE="int"    LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="timemodified"           TYPE="int"    LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="userid"          UNIQUE="false" FIELDS="userid"/>
+        <INDEX NAME="courseid"        UNIQUE="false" FIELDS="courseid"/>
+        <INDEX NAME="userid_courseid" UNIQUE="false" FIELDS="userid,courseid"/>
+      </INDEXES>
+    </TABLE>
+
+    <TABLE NAME="learningtwin_recommendations" COMMENT="Personalised learning path recommendations per user">
+      <FIELDS>
+        <FIELD NAME="id"           TYPE="int"  LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid"       TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="courseid"     TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="cmid"         TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="reason"       TYPE="text" NOTNULL="false"/>
+        <FIELD NAME="ai_insight"   TYPE="text" NOTNULL="false"/>
+        <FIELD NAME="priority"     TYPE="int"  LENGTH="5"  NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="rtype"        TYPE="char" LENGTH="50" NOTNULL="true" DEFAULT="weak_topic"/>
+        <FIELD NAME="status"       TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="pending"/>
+        <FIELD NAME="timecreated"  TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="timemodified" TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="userid"          UNIQUE="false" FIELDS="userid"/>
+        <INDEX NAME="userid_courseid" UNIQUE="false" FIELDS="userid,courseid"/>
+        <INDEX NAME="status"          UNIQUE="false" FIELDS="status"/>
+      </INDEXES>
+    </TABLE>
+
+    <TABLE NAME="learningtwin_team_cache" COMMENT="Cached manager to learner mapping">
+      <FIELDS>
+        <FIELD NAME="id"             TYPE="int"  LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="manager_userid" TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="learner_userid" TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="source"         TYPE="char" LENGTH="50" NOTNULL="true" DEFAULT="custom_field"/>
+        <FIELD NAME="timecreated"    TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="manager_userid"  UNIQUE="false" FIELDS="manager_userid"/>
+        <INDEX NAME="learner_userid"  UNIQUE="false" FIELDS="learner_userid"/>
+        <INDEX NAME="manager_learner" UNIQUE="true"  FIELDS="manager_userid,learner_userid"/>
+      </INDEXES>
+    </TABLE>
+
+    <TABLE NAME="learningtwin_manual_map" COMMENT="Manual manager to learner mapping fallback">
+      <FIELDS>
+        <FIELD NAME="id"             TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="manager_userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="learner_userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="timecreated"    TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="createdby"      TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="manager_userid" UNIQUE="false" FIELDS="manager_userid"/>
+        <INDEX NAME="learner_userid" UNIQUE="false" FIELDS="learner_userid"/>
+      </INDEXES>
+    </TABLE>
+
+    <TABLE NAME="learningtwin_simulations" COMMENT="What-if simulation results">
+      <FIELDS>
+        <FIELD NAME="id"          TYPE="int"  LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid"      TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="courseid"    TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="scenario"    TYPE="text" NOTNULL="false"/>
+        <FIELD NAME="result"      TYPE="text" NOTNULL="false"/>
+        <FIELD NAME="timecreated" TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="userid"   UNIQUE="false" FIELDS="userid"/>
+        <INDEX NAME="courseid" UNIQUE="false" FIELDS="courseid"/>
+      </INDEXES>
+    </TABLE>
+
+    <TABLE NAME="learningtwin_ai_log" COMMENT="AI API call audit log">
+      <FIELDS>
+        <FIELD NAME="id"          TYPE="int"  LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="provider"    TYPE="char" LENGTH="50" NOTNULL="true" DEFAULT=""/>
+        <FIELD NAME="prompt_hash" TYPE="char" LENGTH="64" NOTNULL="true" DEFAULT=""/>
+        <FIELD NAME="tokens_used" TYPE="int"  LENGTH="10" NOTNULL="false"/>
+        <FIELD NAME="success"     TYPE="int"  LENGTH="1"  NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="error"       TYPE="text" NOTNULL="false"/>
+        <FIELD NAME="latency_ms"  TYPE="int"  LENGTH="10" NOTNULL="false"/>
+        <FIELD NAME="timecreated" TYPE="int"  LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="timecreated" UNIQUE="false" FIELDS="timecreated"/>
+      </INDEXES>
+    </TABLE>
+
+  </TABLES>
+</XMLDB>

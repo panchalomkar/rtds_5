@@ -13,6 +13,18 @@ $PAGE->set_url(new moodle_url('/local/incourse/index.php', ['id' => $courseid]))
 $PAGE->set_title(format_string($course->fullname));
 $PAGE->set_pagelayout('standard');
 
+// ✅ Read active cmid from PHP session for this course
+if (!isset($_SESSION['incourse_active_cmid'])) {
+    $_SESSION['incourse_active_cmid'] = [];
+}
+$urlcmid = optional_param('cmid', 0, PARAM_INT);
+
+if ($urlcmid) {
+    $_SESSION['incourse_active_cmid'][$courseid] = $urlcmid;
+}
+
+$saved_cmid = $urlcmid ?: ($_SESSION['incourse_active_cmid'][$courseid] ?? 0);
+
 echo $OUTPUT->header();
 ?>
  
@@ -303,119 +315,204 @@ $PAGE->requires->js(new moodle_url('/local/incourse/js/main.js'));?>
 <script>
 
 var coursecontextid = <?= $context->id ?>;
+var savedActiveCmid = <?= (int)$saved_cmid ?>;
 
-document.addEventListener('DOMContentLoaded', function () {
 
-    let selectedStar = 0;
-
-    const modal = document.getElementById('reviewModal');
-    const openBtn = document.getElementById('openReviewModal');
-    const closeBtn = document.getElementById('closeReviewModal');
-    const stars = document.querySelectorAll('#rating-stars span');
-    const submitBtn = document.getElementById('submitrating');
-
-    // ✅ Open Modal
-    openBtn.addEventListener('click', function () {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-    });
-
-    // ✅ Close Modal
-    closeBtn.addEventListener('click', function () {
-        modal.classList.add('hidden');
-    });
-
-    // ✅ Close when clicking outside
-    modal.addEventListener('click', function (e) {
-        if (e.target === modal) {
-            modal.classList.add('hidden');
-        }
-    });
-
-    // ⭐ Star selection
-    stars.forEach(function (star, index) {
-        star.addEventListener('click', function () {
-            selectedStar = parseInt(this.dataset.star);
-
-            stars.forEach(function (s) {
-                s.innerHTML = 'star_border';
-            });
-
-            for (let i = 0; i < selectedStar; i++) {
-                stars[i].innerHTML = 'star';
-            }
-        });
-    });
-
-    // 🚀 Submit Rating
-    submitBtn.addEventListener('click', function () {
-
-        const review = document.getElementById('reviewtext').value;
-
-        if (selectedStar === 0) {
-            alert('Please select rating');
-            return;
-        }
-
-        fetch(M.cfg.wwwroot + '/lib/ajax/service.php?sesskey=' + M.cfg.sesskey, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify([{
-                index: 0,
-                methodname: 'block_edwiserratingreview_store_userfeedback',
-                args: {
-                    starcount: selectedStar,
-                    contextid: coursecontextid,
-                    feedbackreview: review,
-                    fortype: 'course'
-                }
-            }])
-        })
-        .then(response => response.json())
-        .then(data => {
-
-            if (data[0].data.status) {
-
-    // Close rating modal
-    modal.classList.add('hidden');
-
-    // Reset form
-    selectedStar = 0;
-    document.getElementById('reviewtext').value = '';
-    stars.forEach(s => s.innerHTML = 'star_border');
-
-    // Show success popup
-    const successPopup = document.getElementById('successPopup');
-    successPopup.classList.remove('hidden');
-    successPopup.classList.add('flex');
-
-}
- else {
-                alert('Something went wrong');
-            }
-
-        })
-        .catch(error => {
-            console.error('Error:', error);
-        });
-
-    });
-
-    const successPopup = document.getElementById('successPopup');
-    const closeSuccessBtn = document.getElementById('closeSuccessPopup');
-
-    closeSuccessBtn.addEventListener('click', function () {
-    successPopup.classList.add('hidden');
-    window.location.reload();
-});
-
-});
 // ----  REQUIRED FOR ARROWS TO WORK ----
 let activityOrder = [];
 let activityIndexMap = {};
+// ============================================================
+// ✅ COMPLETION WATCHER — polls after activity loads
+// ============================================================
+let completionPollTimer = null;
+let completionWatchCmid = null;
+let lastKnownState = 0;
 
+function startCompletionWatcher(cmid) {
+    stopCompletionWatcher();
+    completionWatchCmid = cmid;
+    lastKnownState = 0;
+
+    const base = (typeof M !== "undefined" && M.cfg) ? M.cfg.wwwroot : window.location.origin;
+
+    completionPollTimer = setInterval(async () => {
+        try {
+            const res = await fetch(`${base}/local/incourse/check_completion.php?cmid=${cmid}`, {
+                credentials: 'same-origin'
+            });
+            const data = await res.json();
+
+            // Newly completed (1=complete, 2=passed)
+            if (data.completed >= 1 && lastKnownState === 0) {
+                lastKnownState = data.completed;
+                stopCompletionWatcher();
+                onActivityCompleted(cmid, data.progress);
+            }
+        } catch (err) {
+            console.warn('Completion poll failed:', err);
+        }
+    }, 5000); // poll every 5 seconds
+}
+
+function stopCompletionWatcher() {
+    if (completionPollTimer) {
+        clearInterval(completionPollTimer);
+        completionPollTimer = null;
+    }
+}
+
+async function onActivityCompleted(cmid, newProgress) {
+    // 1. Show toast
+    showCompletionToast();
+
+    // 2. Refresh sidebar (checkmarks + section progress)
+    await refreshSidebar(cmid, newProgress);
+}
+
+async function refreshSidebar(activeCmid, newProgress) {
+
+    // ✅ 1. Update TOP progress bar
+    updateProgressBar(newProgress);
+
+    if (activeCmid) {
+        const activeLink = document.querySelector(`.activity-link[data-cmid="${activeCmid}"]`);
+        
+        if (activeLink) {
+
+            // ✅ Update activity icon
+            const icon = activeLink.querySelector('.material-icons:last-child');
+            if (icon) {
+                icon.textContent = 'check_circle';
+                icon.classList.remove('text-gray-500');
+                icon.classList.add('text-green-400');
+            }
+
+            // ✅ UPDATE SECTION PROGRESS
+            const section = activeLink.closest('.accordion-content');
+            if (section) {
+
+                const header = section.previousElementSibling; // button header
+                if (header) {
+
+                    // 👉 Count total + completed activities in this section
+                    const allActivities = section.querySelectorAll('.activity-link');
+                    const completedActivities = section.querySelectorAll('.material-icons.text-green-400');
+
+                    const total = allActivities.length;
+                    const completed = completedActivities.length;
+
+                    const percent = total > 0 
+                        ? Math.round((completed / total) * 100) 
+                        : 0;
+
+                    // ✅ Update % text
+                    const percentText = header.querySelector('.text-xs');
+                    if (percentText) percentText.textContent = percent + '%';
+
+                    // ✅ Update progress bar width
+                    const bar = header.querySelector('.h-1\\.5.rounded-full');
+                    if (bar) bar.style.width = percent + '%';
+                }
+            }
+        }
+    }
+}
+function updateProgressBar(newProgress) {
+    // Update the text percentage
+    const percentText = document.querySelector('.flex.justify-between .text-xs');
+    if (percentText) percentText.textContent = newProgress + '%';
+
+    // Update the bar width
+    const bar = document.querySelector('.h-2.rounded[style*="width"]');
+    if (bar) bar.style.width = newProgress + '%';
+}
+
+function rebindActivityLinks() {
+    // Re-bind click on newly injected sidebar links
+    document.querySelectorAll('.activity-link').forEach(link => {
+        // Remove old duplicate listeners by checking flag
+        if (link.dataset.bound === '1') return;
+        link.dataset.bound = '1';
+
+        link.addEventListener('click', async e => {
+            e.preventDefault();
+
+            document.querySelectorAll('.courseindex-active')
+                .forEach(el => el.classList.remove('courseindex-active'));
+            link.classList.add('courseindex-active');
+
+            fetch('<?= $CFG->wwwroot ?>/local/incourse/set_active_cmid.php?courseid=<?= $courseid ?>&cmid=' + link.dataset.cmid, {
+                credentials: 'same-origin'
+            });
+
+            // Re-trigger accordion highlight
+            const section = link.closest('.accordion-content');
+            if (section) {
+                section.classList.remove('hidden');
+                const icon = section.previousElementSibling?.querySelector('.material-icons');
+                if (icon) icon.style.transform = 'rotate(90deg)';
+            }
+
+            // 🔁 Restart watcher for newly clicked activity
+            startCompletionWatcher(link.dataset.cmid);
+        });
+    });
+}
+
+function showCompletionToast() {
+    const existing = document.getElementById('completion-toast');
+    if (existing) existing.remove();
+
+    const toast = document.createElement('div');
+    toast.id = 'completion-toast';
+    toast.innerHTML = `
+        <div class="flex items-center gap-3">
+            <span class="material-icons text-green-400 text-2xl">check_circle</span>
+            <div>
+                <p class="font-semibold text-white text-sm">Activity Completed!</p>
+                <p class="text-xs text-gray-300">Progress updated in sidebar.</p>
+            </div>
+            <button onclick="this.closest('#completion-toast').remove()"
+                class="ml-4 text-gray-400 hover:text-white">
+                <span class="material-icons text-sm">close</span>
+            </button>
+        </div>
+    `;
+    toast.style.cssText = `
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: #1e293b;
+        border: 1px solid #2ac48e;
+        border-radius: 12px;
+        padding: 14px 18px;
+        z-index: 9999;
+        min-width: 280px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        animation: slideInToast 0.4s ease;
+    `;
+
+    if (!document.getElementById('toast-style')) {
+        const style = document.createElement('style');
+        style.id = 'toast-style';
+        style.textContent = `
+            @keyframes slideInToast {
+                from { transform: translateY(40px); opacity: 0; }
+                to   { transform: translateY(0);    opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    document.body.appendChild(toast);
+    setTimeout(() => {
+        if (toast.parentElement) {
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.4s ease';
+            setTimeout(() => toast.remove(), 400);
+        }
+    }, 5000);
+}
 document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".activity-link").forEach((a, index) => {
         let cmid = a.dataset.cmid;
@@ -462,7 +559,38 @@ document.addEventListener("click", function(e) {
     if (!target) return;
 
     const nextLink = document.querySelector(`.activity-link[data-cmid="${target}"]`);
-    if (nextLink) nextLink.click();
+    if (!nextLink) return;
+
+    // ✅ Don't .click() — that triggers page reload
+    // Instead: update URL, highlight sidebar, load content inline
+    const url = new URL(window.location.href);
+    url.searchParams.set('cmid', target);
+    window.history.replaceState({}, '', url.toString()); // update URL bar without reload
+
+    // Highlight sidebar
+    document.querySelectorAll(".courseindex-active")
+        .forEach(el => el.classList.remove("courseindex-active"));
+    nextLink.classList.add("courseindex-active");
+
+    const section = nextLink.closest(".accordion-content");
+    if (section) {
+        section.classList.remove("hidden");
+        const icon = section.previousElementSibling?.querySelector(".material-icons");
+        if (icon) icon.style.transform = "rotate(90deg)";
+        const header = section.previousElementSibling;
+        if (header) {
+            document.querySelectorAll(".accordion-header-active")
+                .forEach(h => h.classList.remove("accordion-header-active"));
+            header.classList.add("accordion-header-active");
+        }
+    }
+
+    setTimeout(() => safeScroll(nextLink), 80);
+
+    // ✅ Load content inline
+    if (nextLink._loadContent) {
+        nextLink._loadContent();
+    }
 });
 
 
@@ -517,6 +645,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
 });
+
 document.addEventListener('DOMContentLoaded', () => {
 
     // 📜 Inline module content loader
@@ -527,9 +656,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const area = document.getElementById('content-area');
             const area1 = document.getElementById('content-area1');
             const modname = link.dataset.modname;
-            const cmid = link.dataset.cmid;
+           const cmid = link.dataset.cmid;
 
-            area.innerHTML = ` <div class="text-gray-400 p-8">Loading Content...</div> `;
+// ✅ Start completion watcher for this activity
+startCompletionWatcher(cmid);
+
+area.innerHTML = ` <div class="text-gray-400 p-8">Loading Content...</div> `;
              area1.innerHTML = ` ${getNavigationHTML(cmid)} `;
              
             try {
@@ -2360,7 +2492,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 .forEach(el => el.classList.remove("courseindex-active"));
 
             // Add highlight to clicked item
-            link.classList.add("courseindex-active");
+            // Add highlight + save to PHP session
+        link.classList.add("courseindex-active");
+
+        fetch('<?= $CFG->wwwroot ?>/local/incourse/set_active_cmid.php?courseid=<?= $courseid ?>&cmid=' + link.dataset.cmid, {
+            method: 'GET',
+            credentials: 'same-origin'
+        });
 
             //  Auto-open its accordion section
             let section = link.closest(".accordion-content");
@@ -2438,15 +2576,17 @@ function safeScroll(element) {
 }
 document.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
-    const cmid = params.get('cmid');
+    const cmidFromUrl = params.get('cmid');
+
+    // ✅ Prefer URL param, fallback to PHP session value (injected server-side)
+    const cmid = cmidFromUrl || (savedActiveCmid > 0 ? String(savedActiveCmid) : null);
 
     if (!cmid) return;
 
-    // Wait until activity links are registered
     const tryOpen = () => {
         const link = document.querySelector(`.activity-link[data-cmid="${cmid}"]`);
         if (link) {
-            link.click(); //  reuse your entire inline system
+            link.click();
         } else {
             setTimeout(tryOpen, 300);
         }
